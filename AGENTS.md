@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Module Overview
 
-**ak-gpt** (v0.0.1) is a modular wrapper around OpenAI's `openai` npm package. It provides 6 class exports for different AI interaction patterns, all extending a shared `BaseGPT` base class.
+**ak-gpt** is a modular wrapper around OpenAI's `openai` npm package. It provides 6 class exports for different AI interaction patterns, all extending a shared `BaseGPT` base class.
 
 ## Architecture
 
@@ -24,15 +24,7 @@ ak-gpt/
   logger.js             <- Pino-based logging with configurable levels
   types.d.ts            <- TypeScript definitions for all classes and interfaces
   index.cjs             <- Auto-generated CJS bundle via esbuild
-  tests/
-    base.test.js        <- Shared base class behavior
-    transformer.test.js <- JSON transformation tests
-    chat.test.js        <- Multi-turn conversation tests
-    message.test.js     <- Stateless message tests
-    tool-agent.test.js  <- Agent with user-provided tools tests
-    code-agent.test.js  <- CodeAgent tests
-    rag-agent.test.js   <- RagAgent tests
-    json-helpers.test.js <- Pure function unit tests
+  tests/                <- Jest suites, one per class plus helpers (see Testing Strategy)
 ```
 
 ### Class Hierarchy
@@ -151,6 +143,27 @@ npm run release            # Version bump and publish to npm
 npm run typecheck          # Verify TypeScript definitions
 ```
 
+## Memory
+
+**[MEMORY.md](MEMORY.md)** at the repo root is the running log of
+shipped work and decisions. Newest first. Read it before you change
+behavior that a past decision set, or when a task refers to earlier
+work. Update it every time you ship: what shipped, what was decided,
+what broke and how it was fixed. Open `memory-archive/` only when a
+task needs history older than the live file.
+
+**MEMORY.md is capped at 5,000 words, and an entry is an index, not a
+record** — date, what shipped or was decided, and a link to the spec,
+deliverable, or plan carrying the real detail. Every agent that reads
+it pays for its size, so a long entry means something didn't get
+written into the right file. When the file passes 5,000 words, sweep
+it: promote anything durable out of the entries about to leave, then
+move whole entries verbatim, oldest first, into
+`memory-archive/YYYY-MM.md`. Archived entries are never edited or
+rewritten — history moves, it doesn't get summarised.
+
+`scripts/check-memory-cap.mjs` enforces the cap; it runs in `npm run typecheck` (`npm run check:memory` alone). `scripts/` is not in the `files` array and is not published.
+
 ## Configuration & Environment
 
 ### Environment Variables
@@ -244,12 +257,12 @@ console.log(modelInfo);
 
 ## Testing Strategy
 
-- "No mocks" approach — all tests use real OpenAI API calls
+- "No mocks" approach — the class suites use real OpenAI API calls; `seed-format.test.js` and `json-helpers.test.js` run offline
 - **Do NOT run tests during development** — they are slow (real API calls) and expensive. Use `npm run typecheck` and `npm run build:cjs` to verify changes.
 - Test timeout: 30 seconds (AI calls take 5-15 seconds)
 - Rate limiting (429 errors) can cause flaky failures — retry after waiting
 - Test model: use `gpt-5-nano` for tests (cheapest, fastest)
-- Test files: `base.test.js`, `transformer.test.js`, `chat.test.js`, `message.test.js`, `tool-agent.test.js`, `code-agent.test.js`, `rag-agent.test.js`, `json-helpers.test.js`
+- Test files: see `tests/`
 
 ## Key Design Patterns
 

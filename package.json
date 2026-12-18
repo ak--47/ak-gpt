@@ -49,7 +49,8 @@
 		"test": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js",
 		"build:cjs": "esbuild index.js --bundle --platform=node --format=cjs --outfile=index.cjs --external:openai --external:dotenv --external:pino-pretty --external:pino",
 		"coverage": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit && npm run check:memory",
+		"check:memory": "node scripts/check-memory-cap.mjs"
 	},
 	"type": "module",
 	"keywords": [
